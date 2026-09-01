@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Projeto;
 use App\Models\Secretaria;
+use App\Models\Bairro;
 use Illuminate\Http\Request;
 
 class ProjetoController extends Controller
@@ -14,6 +15,7 @@ class ProjetoController extends Controller
     public function index()
     {
         $projetos = Projeto::with('secretaria')->get();
+
         return view('projetos.index', compact('projetos'));
     }
 
@@ -24,6 +26,7 @@ class ProjetoController extends Controller
     {
         $secretarias = Secretaria::all();
         $bairros = Bairro::all();
+
         return view('projetos.create', compact('secretarias', 'bairros'));
     }
 
@@ -37,23 +40,29 @@ class ProjetoController extends Controller
             'secretaria_id' => 'required'
         ]);
 
-        Projeto::create($request->all());
+        // Criar o projeto apenas uma vez
         $projeto = Projeto::create($request->all());
+
+        // Associar os bairros ao projeto
         $projeto->bairros()->sync($request->bairros);
 
         return redirect()->route('projetos.index')
             ->with('success', 'Projeto criado com sucesso.');
     }
 
-        public function edit(Projeto $projeto)
-        {
-            $secretarias = Secretaria::all();
-            $bairros = Bairro::all();
-            
-            return view('projetos.show', compact('projeto', 'secretarias', 'bairros'));
-        }
-        
-    
+    /**
+     * Show the form for editing the resource.
+     */
+    public function edit(Projeto $projeto)
+    {
+        $secretarias = Secretaria::all();
+        $bairros = Bairro::all();
+
+        return view(
+            'projetos.edit',
+            compact('projeto', 'secretarias', 'bairros')
+        );
+    }
 
     /**
      * Display the specified resource.
@@ -74,12 +83,16 @@ class ProjetoController extends Controller
         ]);
 
         $projeto->update($request->all());
+
         $projeto->bairros()->sync($request->bairros);
+
         return redirect()->route('projetos.index')
             ->with('success', 'Projeto atualizado!');
     }
 
-   
+    /**
+     * Remove the specified resource from storage.
+     */
     public function destroy(Projeto $projeto)
     {
         $projeto->delete();

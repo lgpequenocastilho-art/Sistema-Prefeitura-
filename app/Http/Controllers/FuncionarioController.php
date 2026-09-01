@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\funcionario;
+use App\Models\Funcionario;
 use Illuminate\Http\Request;
 
 class FuncionarioController extends Controller
@@ -12,7 +12,8 @@ class FuncionarioController extends Controller
      */
     public function index()
     {
-        $funcionarios = funcionario::all();
+        $funcionarios = Funcionario::all();
+
         return view('funcionarios.index', compact('funcionarios'));
     }
 
@@ -34,24 +35,24 @@ class FuncionarioController extends Controller
             'email' => 'required|email',
         ]);
 
-        funcionario::create($request->all());
+        Funcionario::create($request->all());
 
         return redirect()->route('funcionarios.index')
-                         ->with('success', 'Funcionário criado com sucesso.');
+            ->with('success', 'Funcionário criado com sucesso.');
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(funcionario $funcionario)
+    public function show(Funcionario $funcionario)
     {
-        //
+        return view('funcionarios.show', compact('funcionario'));
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(funcionario $funcionario)
+    public function edit(Funcionario $funcionario)
     {
         return view('funcionarios.edit', compact('funcionario'));
     }
@@ -59,7 +60,7 @@ class FuncionarioController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, funcionario $funcionario)
+    public function update(Request $request, Funcionario $funcionario)
     {
         $request->validate([
             'nome' => 'required',
@@ -69,16 +70,17 @@ class FuncionarioController extends Controller
         $funcionario->update($request->all());
 
         return redirect()->route('funcionarios.index')
-                         ->with('success', 'Funcionário atualizado com sucesso.');
+            ->with('success', 'Funcionário atualizado com sucesso.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(funcionario $funcionario)
+    public function destroy(Funcionario $funcionario)
     {
         $funcionario->delete();
+
         return redirect()->route('funcionarios.index')
-                         ->with('success', 'Funcionário excluído com sucesso.');
+            ->with('success', 'Funcionário excluído com sucesso.');
     }
 }

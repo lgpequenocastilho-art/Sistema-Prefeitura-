@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.app_clean')
 
 @section('content')
 <h2>Secretarias</h2>
